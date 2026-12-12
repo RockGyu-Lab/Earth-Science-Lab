@@ -7,6 +7,7 @@
 ## 폴더 구조
 ```
 index.html                 첫 화면 (게임 카드 목록)
+test.html                  연결 시험 (수업 전에 학교 와이파이·iPad에서 Firebase 연결 확인)
 firebase-config.js         Firebase 연결 설정값 (공개해도 되는 주소, 접근은 보안 규칙이 막음)
 database.rules.json        Firebase 실시간 데이터베이스 보안 규칙 (고치면 Firebase 콘솔의 규칙 탭에도 붙여 넣어 게시)
 copyright.js               모든 페이지 오른쪽 아래의 저작권 문구 (각 HTML의 </body> 앞에서 불러옴)
