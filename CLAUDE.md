@@ -7,6 +7,7 @@
 ## 폴더 구조
 ```
 index.html                 첫 화면 (게임 카드 목록)
+firebase-config.js         Firebase 연결 설정값 (공개해도 되는 주소, 접근은 보안 규칙이 막음)
 copyright.js               모든 페이지 오른쪽 아래의 저작권 문구 (각 HTML의 </body> 앞에서 불러옴)
 README.md                  사용자용 설명서 (게시 방법, Firebase 준비, 게임 추가 방법)
 작업기록.md                날짜별 작업 기록과 남은 일 (작업을 시작할 때 읽고, 마칠 때 적음)
