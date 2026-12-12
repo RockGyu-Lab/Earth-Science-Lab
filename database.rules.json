@@ -1,0 +1,42 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "ping": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "newData.hasChild('at')"
+      }
+    },
+
+    "rooms": {
+      "$room": {
+        ".read": "auth != null",
+        ".write": "auth != null && (data.child('host').val() === auth.uid || (!data.exists() && newData.child('host').val() === auth.uid))",
+        ".validate": "$room.matches(/^[0-9]{4,6}$/)",
+
+        "teams": {
+          "$uid": {
+            "name": {
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $room + '/host').exists()",
+              ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 12"
+            },
+            "seen": {
+              ".write": "auth != null && auth.uid === $uid && root.child('rooms/' + $room + '/teams/' + $uid + '/name').exists()"
+            }
+          }
+        },
+
+        "chance": {
+          ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && root.child('rooms/' + $room + '/teams/' + auth.uid + '/name').exists() && !(root.child('rooms/' + $room + '/teams/' + auth.uid + '/penalty').val() > 0)"
+        },
+
+        "answer": {
+          ".write": "auth != null && root.child('rooms/' + $room + '/chance/uid').val() === auth.uid"
+        }
+      }
+    }
+  }
+}
