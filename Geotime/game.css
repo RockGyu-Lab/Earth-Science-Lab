@@ -61,7 +61,7 @@ button.card:disabled{cursor:default;opacity:1}
 .card .ft span{padding-left:.9em;text-indent:-.9em}
 .card .ft span.ar{padding-left:1.8em;text-indent:-.9em}
 .card.k3{padding:4px;background:#0f1428;border-color:#3a4363}
-.card.k3 img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
+.card.k3 img{width:100%;height:100%;object-fit:contain;border-radius:8px;display:block}
 .card.k3 .ph{display:none;color:#c9d0ea;font-size:.78rem;line-height:1.35}
 .card.k3.noimg img{display:none}
 .card.k3.noimg .ph{display:block}
