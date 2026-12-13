@@ -20,6 +20,9 @@ a.card2 p{margin:0;color:var(--muted);font-size:.92rem}
 .panel{background:var(--card);border-radius:14px;padding:18px 22px;border:1px solid var(--line)}
 .panel h2{margin:0 0 8px;font-size:1.1rem}
 .panel + .panel{margin-top:14px}
+.teacher{margin:22px 0 0;font-size:.85rem}
+.teacher a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.teacher a:hover{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -29,13 +32,9 @@ a.card2 p{margin:0;color:var(--muted);font-size:.92rem}
   <p class="lead">펼쳐진 카드에서 같은 생물의 <b>시대 · 이름 · 특징 · 사진</b> 카드 4장을 먼저 찾아내는 조별 게임입니다.</p>
 
   <div class="cards">
-    <a class="card2" href="./host.html">
-      <div class="sym" aria-hidden="true">🖥️</div>
-      <div><h2>진행자 화면</h2><p>선생님용입니다. 방을 만들고 TV에 띄워 게임을 진행합니다.</p></div>
-    </a>
     <a class="card2" href="./team.html">
       <div class="sym" aria-hidden="true">📱</div>
-      <div><h2>조 화면</h2><p>조마다 iPad 한 대로 엽니다. 방 번호와 조 이름을 넣고 들어갑니다.</p></div>
+      <div><h2>조 화면</h2><p>조마다 iPad 한 대로 엽니다. 선생님이 알려 준 방 번호와 조 이름을 넣고 들어갑니다.</p></div>
     </a>
   </div>
 
@@ -59,6 +58,7 @@ a.card2 p{margin:0;color:var(--muted);font-size:.92rem}
       <li>학생 이름은 받지 않고 조 이름만 씁니다. 게임이 끝나고 진행자가 <span class="kb">방 지우기</span>를 누르면 방 자료가 모두 지워집니다.</li>
     </ul>
   </section>
+  <p class="teacher"><a href="./host.html">선생님용: 진행자 화면 ›</a></p>
 </main>
 <script src="../copyright.js"></script>
 </body>
