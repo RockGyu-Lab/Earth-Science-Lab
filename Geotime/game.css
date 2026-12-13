@@ -34,27 +34,33 @@ a.back:hover{text-decoration:underline}
 .muted{color:var(--muted)}
 
 /* 카드판: 시대 · 이름 · 특징 · 사진 네 줄 */
-.board{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,.95fr) minmax(0,2.3fr) minmax(0,1.15fr);gap:10px;align-items:start}
+/* 카드판: 시대 · 이름 · 특징 · 사진 네 줄, 카드는 모두 같은 크기(실제 카드처럼) */
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;align-items:start}
 .col{display:flex;flex-direction:column;gap:8px;min-width:0}
 .col h3{margin:0;font-size:.9rem;text-align:center;color:var(--muted);font-weight:700;padding:4px 0;border-bottom:2px solid var(--line)}
-.stack{display:flex;flex-direction:column;gap:8px}
-.board.wide{grid-template-columns:minmax(0,.7fr) minmax(0,.8fr) minmax(0,3.1fr) minmax(0,1.5fr)}
-.board.wide .c2 .stack,.board.wide .c3 .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
-.board.wide .card.k0,.board.wide .card.k1{min-height:56px;padding:6px 4px}
 .col .empty{font-size:.8rem;color:var(--muted);text-align:center;padding:10px 0}
+.stack{display:flex;flex-direction:column;gap:8px}
+.board.wide .stack{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}   /* 진행자 화면: 종류마다 두 줄 */
 .card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
-  background:#fff;color:#1b1f2a;border:2px solid #d5d9e4;border-radius:12px;padding:8px 6px;min-height:64px;font:inherit;
+  background:#fff;color:#1b1f2a;border:2px solid #d5d9e4;border-radius:12px;padding:6px;aspect-ratio:4/3;min-height:0;overflow:hidden;font:inherit;
   box-shadow:0 1px 2px rgba(20,25,45,.08);-webkit-user-select:none;user-select:none;touch-action:manipulation;width:100%}
 button.card{cursor:pointer}
 button.card:disabled{cursor:default;opacity:1}
-.card .ko{font-size:1rem;line-height:1.25}
-.card .en{font-size:.72rem;font-weight:600;opacity:.9}
+.card .ko{font-size:clamp(1rem,1.9vw,1.35rem);line-height:1.25;font-weight:800}
+.card .en{font-size:clamp(.66rem,1vw,.8rem);font-weight:600;opacity:.9;margin-top:2px}
 .card.k0{color:var(--c-era)} .card.k1{color:var(--c-name)}
-.card.k2{align-items:stretch;text-align:left;padding:7px 8px 22px;color:var(--c-feat)}
-.card .ft{display:flex;flex-direction:column;gap:1px;font-size:.74rem;line-height:1.38}
+.card.k2{color:var(--c-feat);padding:6px 6px 20px}
+.card .kw{display:flex;flex-direction:column;justify-content:center;gap:.4em;font-size:clamp(.76rem,1.3vw,1rem);font-weight:700;line-height:1.28}
+.board.wide .card{aspect-ratio:1/1}
+.board.wide .card .ko{font-size:1.05rem}
+.card .ko.long{font-size:clamp(.86rem,1.5vw,1.1rem)}
+.board.wide .card .ko.long{font-size:.86rem}
+.board.wide .card .en{font-size:.62rem}
+.board.wide .card .kw{font-size:.72rem;gap:.3em}
+.card .ft{display:flex;flex-direction:column;gap:1px;font-size:.74rem;line-height:1.38;text-align:left}
 .card .ft span{padding-left:.9em;text-indent:-.9em}
 .card .ft span.ar{padding-left:1.8em;text-indent:-.9em}
-.card.k3{padding:4px;aspect-ratio:4/3;min-height:0;overflow:hidden;background:#0f1428;border-color:#3a4363}
+.card.k3{padding:4px;background:#0f1428;border-color:#3a4363}
 .card.k3 img{width:100%;height:100%;object-fit:cover;border-radius:8px;display:block}
 .card.k3 .ph{display:none;color:#c9d0ea;font-size:.78rem;line-height:1.35}
 .card.k3.noimg img{display:none}
@@ -82,9 +88,9 @@ dialog.ov::backdrop{background:transparent}
 .box{background:var(--card);color:var(--fg);border-radius:16px;padding:20px 22px;max-width:min(560px,100%);max-height:90vh;overflow:auto;box-shadow:0 12px 40px rgba(0,0,0,.3)}
 .box h2{margin:0 0 10px;font-size:1.2rem}
 .box .row{display:flex;gap:10px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
-.zoombox .card{min-height:0;cursor:default}
+.zoombox .card{aspect-ratio:auto;cursor:default;align-items:stretch;padding:12px 14px}
+.zoombox .card.k3{aspect-ratio:4/3;width:min(520px,80vw)}
 .zoombox .card .ft{font-size:1.05rem;line-height:1.6}
-.zoombox .card.k3{max-width:520px}
 
 .rules{margin:0;padding-left:1.2em}
 .rules li{margin:3px 0}

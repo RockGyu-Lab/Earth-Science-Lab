@@ -81,7 +81,7 @@ export function zoomDialog() {
   d.addEventListener('cancel', e => { e.preventDefault(); close(); });
   return id => {
     const k = kindOf(id);
-    d.querySelector('.zc').innerHTML = `<div class="card k${k}">${cardInner(id)}</div>`;
+    d.querySelector('.zc').innerHTML = `<div class="card k${k}">${cardInner(id, true)}</div>`;
     const img = d.querySelector('img');
     if (img) { const bad = () => img.parentElement.classList.add('noimg'); img.addEventListener('error', bad); if (img.complete && !img.naturalWidth) bad(); }
     d.showModal(); d.querySelector('.x').focus();
