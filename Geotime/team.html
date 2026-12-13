@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>조 화면 · 지질 시대 짝 맞추기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="./game.css">
+<style>
+main{max-width:1100px;margin:0 auto;padding:12px 14px 150px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.top h1{margin:0;font-size:1.2rem}
+.me{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:700}
+.me .chip{color:#fff;border-radius:999px;padding:3px 12px}
+.me .pts{font-variant-numeric:tabular-nums}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.panel h2{margin:0 0 12px;font-size:1.15rem}
+.join{max-width:460px;margin:24px auto;display:flex;flex-direction:column;gap:14px}
+.join label{display:flex;flex-direction:column;gap:6px;font-weight:700}
+.join input{font:inherit;font-size:1.3rem;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg);min-height:52px}
+.join input:focus{border-color:var(--acc);outline:none}
+.join input#inCode{letter-spacing:.2em;font-variant-numeric:tabular-nums}
+.wait{text-align:center;padding:30px 20px}
+.wait .big{font-size:1.5rem;font-weight:800;margin:6px 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
+.chips span{color:#fff;border-radius:999px;padding:4px 14px;font-weight:700}
+
+/* 아래 고정 띠 */
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(20,25,45,.08);padding:10px 14px calc(18px + env(safe-area-inset-bottom))}
+.bar .in{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.stat{flex:1;min-width:0}
+.stat .s1{font-weight:800;font-size:1.1rem}
+.stat .s2{font-size:.88rem;color:var(--muted)}
+.stat.pen .s1{color:var(--bad)}
+.earth{appearance:none;border:0;cursor:pointer;width:104px;height:104px;border-radius:50%;flex:0 0 auto;margin-top:-34px;
+  background:radial-gradient(circle at 35% 30%,#7d8df0,var(--acc) 55%,#2d3a86);color:#fff;font:inherit;font-size:1.5rem;font-weight:900;
+  box-shadow:0 6px 18px rgba(45,58,134,.45),inset 0 -4px 0 rgba(0,0,0,.18);touch-action:manipulation;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.earth span{font-size:2rem}
+.earth:active:not(:disabled){transform:scale(.95)}
+.earth:disabled{background:#9aa1b5;box-shadow:none;cursor:not-allowed}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex:1;min-width:0}
+.slot{border:2px dashed var(--sub-bd);border-radius:10px;padding:4px 6px;text-align:center;font-size:.78rem;color:var(--muted);min-height:48px;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.slot b{display:block;color:var(--fg);font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot.on{border-style:solid;border-color:var(--sub);background:var(--sub-bg)}
+.choose{display:flex;flex-direction:column;gap:6px;flex:0 0 auto;align-items:stretch}
+.choose .left{font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:var(--sub-tx)}
+.flash{position:fixed;inset:0;z-index:30;display:grid;place-items:center;pointer-events:none}
+.flash div{font-size:clamp(2rem,6vw,3.4rem);font-weight:900;padding:18px 34px;border-radius:20px;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.flash .ok{background:#1f8a4c}.flash .bad{background:#c0392b}.flash .go2{background:#5b4a96}
+.rank{display:flex;flex-direction:column;gap:8px;max-width:520px;margin:10px auto}
+.rank div{display:flex;justify-content:space-between;border-radius:12px;padding:10px 16px;background:var(--bg);font-weight:700}
+.rank div.mine{outline:3px solid var(--acc)}
+.hint{font-size:.9rem;margin:0 0 10px}
+@media (max-width:820px){
+  .board{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .earth{width:88px;height:88px;margin-top:-26px}
+  .bar .in{flex-wrap:wrap}
+  .slots{flex-basis:100%;order:-1}
+}
+</style>
+</head>
+<body>
+<div class="offline" id="offline" hidden>연결이 끊겼습니다. 다시 연결하는 중…</div>
+<main>
+  <div class="top">
+    <a class="back" href="./Geotime_index.html">← [지질 시대 짝 맞추기] 메뉴로 돌아가기</a>
+    <h1>조 화면</h1>
+    <div class="me" id="me" hidden><span class="chip" id="meName"></span><span class="pts" id="mePts"></span></div>
+  </div>
+
+  <section id="vJoin" class="join panel" hidden>
+    <h2>방에 들어가기</h2>
+    <p class="notice warn" id="joinMsg" hidden></p>
+    <label>방 번호 <input id="inCode" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" placeholder="예: 4821"></label>
+    <label>조 이름 <input id="inName" maxlength="12" autocomplete="off" placeholder="예: 1조"></label>
+    <p class="muted" style="margin:0;font-size:.88rem">학생 이름은 쓰지 않고 조 이름만 씁니다(12자까지).</p>
+    <button type="button" class="btn" id="bJoin" disabled>들어가기</button>
+  </section>
+  <section id="vLoad" class="panel wait"><p id="loadMsg">연결하는 중입니다…</p></section>
+
+  <section id="vWait" class="panel wait" hidden>
+    <div class="muted">방 번호 <b id="wCode"></b></div>
+    <div class="big">선생님이 게임을 시작하기를 기다리고 있습니다.</div>
+    <div>들어온 조</div>
+    <div class="chips" id="wTeams"></div>
+  </section>
+
+  <section id="vGame" hidden>
+    <p class="hint" id="hint">서로 맞는 <b>시대 · 이름 · 특징 · 사진</b> 카드 4장을 찾으면 <span class="kb">지구</span>를 누르세요. 시대 카드는 그 생물이 <b>가장 번성했던 시대</b>입니다.</p>
+    <div id="board" aria-label="펼쳐진 카드"></div>
+  </section>
+
+  <section id="vEnd" class="panel wait" hidden>
+    <div class="big">게임이 끝났습니다</div>
+    <div class="rank" id="rank"></div>
+    <p class="muted" id="mySets"></p>
+  </section>
+</main>
+
+<div class="bar" id="bar" hidden><div class="in">
+  <div class="stat" id="stat" aria-live="polite"><div class="s1" id="s1"></div><div class="s2" id="s2"></div></div>
+  <div class="slots" id="slots" hidden></div>
+  <div class="choose" id="choose" hidden>
+    <div class="left" id="left"></div>
+    <button type="button" class="btn line" id="bOk" disabled>최종 확인</button>
+  </div>
+  <button type="button" class="earth" id="bEarth" aria-label="지구: 짝을 찾았어요"><span aria-hidden="true">🌏</span>지구</button>
+</div></div>
+<div class="flash" id="flash" hidden aria-live="assertive"></div>
+
+<script type="module">
+import { connect, r, TS, now, fmt, F, uid, watchConnection } from './net.js';
+import { SPECIES, ERAS, KINDS, N, kindOf, spOf } from './cards.js';
+import { Board, openCards, teamList, esc, zoomDialog } from './board.js';
+
+const $ = id => document.getElementById(id);
+const MAX_TEAMS = 6;
+let code = null, base = '', room = null, unsub = null, sel = [null, null, null, null], lastSeen = 0, myChanceAt = 0;
+const views = ['vJoin', 'vLoad', 'vWait', 'vGame', 'vEnd'];
+const show = v => { views.forEach(x => { $(x).hidden = x !== v; }); $('bar').hidden = v !== 'vGame'; };
+
+/* ---------- 들어가기 ---------- */
+async function boot() {
+  try { await connect(); }
+  catch (e) { $('loadMsg').textContent = '연결하지 못했습니다. 인터넷 연결을 확인한 뒤 새로 고쳐 주세요. (' + (e.code || e.message) + ')'; return; }
+  watchConnection($('offline'));
+  const saved = localStorage.getItem('geotime.team');
+  if (saved) {
+    const s = await F.get(r('rooms/' + saved)).catch(() => null);
+    if (s?.exists() && s.val().teams?.[uid]?.name && s.val().state?.phase !== 'end') return enter(saved);
+    localStorage.removeItem('geotime.team');
+  }
+  show('vJoin'); $('inCode').focus();
+}
+const joinOk = () => { $('bJoin').disabled = !(/^[0-9]{4,6}$/.test($('inCode').value.trim()) && $('inName').value.trim()); };
+$('inCode').addEventListener('input', joinOk); $('inName').addEventListener('input', joinOk);
+$('inName').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('bJoin').disabled) $('bJoin').click(); });
+const joinMsg = t => { $('joinMsg').textContent = t; $('joinMsg').hidden = !t; };
+$('bJoin').addEventListener('click', async () => {
+  const c = $('inCode').value.trim(), name = $('inName').value.trim().slice(0, 12);
+  $('bJoin').disabled = true; joinMsg('');
+  try {
+    const s = await F.get(r('rooms/' + c));
+    const rm = s.val();
+    if (!rm?.host) return joinMsg('그런 방 번호가 없습니다. 선생님 화면의 방 번호를 다시 확인해 주세요.');
+    if (rm.state?.phase === 'end') return joinMsg('이미 끝난 게임입니다.');
+    const teams = teamList(rm), mine = rm.teams?.[uid];
+    if (!mine && teams.length >= MAX_TEAMS) return joinMsg(`이 방에는 이미 ${MAX_TEAMS}개 조가 들어와 있습니다.`);
+    if (teams.some(t => t.uid !== uid && t.name === name)) return joinMsg('같은 이름의 조가 이미 있습니다. 다른 이름을 써 주세요.');
+    const u = { [`teams/${uid}/name`]: name };
+    if (!mine?.joined) u[`teams/${uid}/joined`] = TS();
+    await F.update(r('rooms/' + c), u);
+    localStorage.setItem('geotime.team', c);
+    enter(c);
+  } catch (e) { joinMsg('들어가지 못했습니다. 다시 눌러 주세요. (' + (e.code || e.message) + ')'); }
+  finally { joinOk(); }
+});
+
+function enter(c) {
+  code = c; base = 'rooms/' + c; $('wCode').textContent = c;
+  unsub?.();
+  unsub = F.onValue(r(base), s => {
+    const prev = room; room = s.val();
+    if (!room?.host) return leave('게임이 끝나 방이 닫혔습니다. 새 게임을 하려면 새 방 번호를 넣어 주세요.');
+    if (!room.teams?.[uid]?.name) return leave('진행자가 이 조를 뺐습니다. 다시 들어오려면 방 번호와 조 이름을 넣어 주세요.');
+    events(prev); render();
+  }, () => leave('방 자료를 읽지 못했습니다.'));
+}
+function leave(msg) {
+  unsub?.(); unsub = null; room = null; localStorage.removeItem('geotime.team');
+  $('me').hidden = true; show('vJoin'); joinMsg(msg); joinOk();
+}
+
+/* ---------- 그리기 ---------- */
+const zoom = zoomDialog();
+const board = new Board($('board'), { onPick: pick, onZoom: zoom });
+const mine = () => room?.chance?.uid === uid && room?.state?.phase === 'choose';
+
+function render() {
+  if (!room) return;
+  const st = room.state || {}, teams = teamList(room), me = teams.find(t => t.uid === uid);
+  $('me').hidden = false; $('meName').textContent = me?.name || ''; $('meName').style.background = me?.color || '#888';
+  $('mePts').textContent = `모은 짝 ${me?.score || 0}`;
+  if (st.phase === 'lobby') {
+    show('vWait');
+    $('wTeams').innerHTML = teams.map(t => `<span style="background:${t.color}">${esc(t.name)}</span>`).join('');
+    return;
+  }
+  if (st.phase === 'end') {
+    show('vEnd');
+    const sorted = [...teams].sort((a, b) => (b.score || 0) - (a.score || 0));
+    let rank = 0, prev = null;
+    $('rank').innerHTML = sorted.map((t, i) => { if ((t.score || 0) !== prev) { rank = i + 1; prev = t.score || 0; }
+      return `<div class="${t.uid === uid ? 'mine' : ''}"><span>${rank}위 · ${esc(t.name)}</span><span>${t.score || 0} 짝</span></div>`; }).join('');
+    const sets = Object.keys(me?.sets || {}).map(s => SPECIES[s].ko);
+    $('mySets').textContent = sets.length ? `우리 조가 모은 짝: ${sets.join(', ')}` : '';
+    return;
+  }
+  show('vGame');
+  const my = mine();
+  if (!my) sel = [null, null, null, null];
+  const shownSel = my ? sel.filter(v => v != null) : (room.sel || []);
+  board.update(openCards(room), { latest: st.round, sel: shownSel, canPick: my });
+  bar();
+}
+function bar() {
+  if (!room) return;
+  const st = room.state || {}, t = now(), me = room.teams?.[uid] || {}, ch = room.chance, my = mine();
+  const pen = (me.penRound > st.round) || (me.penTime > t);
+  $('slots').hidden = $('choose').hidden = !my;
+  $('stat').hidden = my;
+  $('bEarth').hidden = my;
+  if (my) {
+    $('slots').innerHTML = KINDS.map((kd, k) => {
+      const id = sel[k];
+      let v = '';
+      if (id != null) v = k === 0 ? ERAS[SPECIES[spOf(id)].era].ko : k === 1 ? SPECIES[spOf(id)].ko : k === 2 ? '특징 카드' : '사진 카드';
+      return `<div class="slot${id != null ? ' on' : ''}">${kd.ko}<b>${id != null ? esc(v) : '–'}</b></div>`;
+    }).join('');
+    $('left').textContent = `남은 시간 ${fmt(st.selEnd - t)}`;
+    $('bOk').disabled = sel.some(v => v == null) || !!room.answer;
+    return;
+  }
+  const stat = $('stat'); stat.classList.toggle('pen', pen && st.phase === 'play');
+  let s1 = '', s2 = '', can = false;
+  if (st.phase === 'pause') { s1 = '잠시 멈춤'; s2 = '선생님이 다시 진행할 때까지 기다려 주세요.'; }
+  else if (st.phase === 'choose') { s1 = `${esc(room.teams?.[ch?.uid]?.name || '다른 조')}가 고르는 중`; s2 = `남은 시간 ${fmt(st.selEnd - t)} · 그동안 모두 멈춥니다.`; }
+  else if (pen) {
+    s1 = '벌칙: 쉬는 중';
+    s2 = me.penTime > t ? `${fmt(me.penTime - t)} 뒤에 다시 누를 수 있습니다.` : `카드가 ${me.penRound - st.round}번 더 열리면 다시 누를 수 있습니다.`;
+  } else {
+    can = true; s1 = '짝을 찾으면 지구!';
+    s2 = st.deadline ? `다음 카드까지 ${fmt(st.deadline - t)}` : '모든 카드가 열렸습니다.';
+  }
+  $('s1').innerHTML = s1; $('s2').textContent = s2;
+  $('bEarth').disabled = !can || pressing;
+}
+
+/* ---------- 지구 단추 ---------- */
+let pressing = false;
+$('bEarth').addEventListener('click', async () => {
+  if (pressing || !room || room.state?.phase !== 'play') return;
+  pressing = true; bar();
+  F.set(r(`${base}/buzz/${uid}`), TS()).catch(() => {});      // 거의 동시에 누른 것을 진행자가 볼 수 있게 남김
+  try {
+    const res = await F.runTransaction(r(base + '/chance'), cur => (cur ? undefined : { uid }), { applyLocally: false });
+    if (!(res.committed && res.snapshot.val()?.uid === uid)) flash('다른 조가 먼저 눌렀습니다', 'bad', 1200);
+  } catch (e) { console.warn('chance', e); flash('다른 조가 먼저 눌렀습니다', 'bad', 1200); }
+  finally { pressing = false; bar(); }
+});
+
+/* ---------- 카드 고르기 ---------- */
+function pick(id) {
+  if (!mine() || room.answer) return;
+  const k = kindOf(id);
+  sel[k] = sel[k] === id ? null : id;            // 같은 종류는 한 장만: 새로 누르면 바뀜, 다시 누르면 취소
+  F.set(r(base + '/sel'), sel.filter(v => v != null)).catch(() => {});
+  render();
+}
+$('bOk').addEventListener('click', async () => {
+  if (!mine() || sel.some(v => v == null)) return;
+  $('bOk').disabled = true;
+  try { await F.set(r(base + '/answer'), { uid, cards: sel, at: TS() }); }
+  catch (e) { flash('보내지 못했습니다. 다시 눌러 주세요.', 'bad', 1500); $('bOk').disabled = false; }
+});
+
+/* ---------- 알림 ---------- */
+let flashT = 0;
+function flash(text, cls, ms = 1800) {
+  const f = $('flash'); f.innerHTML = `<div class="${cls}">${text}</div>`; f.hidden = false;
+  clearTimeout(flashT); flashT = setTimeout(() => { f.hidden = true; }, ms);
+}
+function events(prev) {
+  const st = room.state || {}, L = st.last;
+  if (room.chance?.uid === uid && st.selEnd !== myChanceAt && st.phase === 'choose') {
+    myChanceAt = st.selEnd; sel = [null, null, null, null];
+    flash('우리 조 기회! 4장을 고르세요', 'go2', 1600);
+  }
+  if (L && L.at !== lastSeen) {
+    const fresh = lastSeen !== 0 || now() - L.at < 4000;
+    lastSeen = L.at;
+    if (fresh && L.uid === uid) flash(L.ok ? `정답! ${SPECIES[L.s].ko} 짝을 가져왔습니다` : (L.why === 'time' ? '시간 초과! 벌칙' : '틀렸습니다! 벌칙'), L.ok ? 'ok' : 'bad', 2200);
+    else if (fresh && L.ok) flash(`${esc(room.teams?.[L.uid]?.name || '')} 정답! ${SPECIES[L.s].ko}`, 'ok', 1500);
+  }
+}
+setInterval(bar, 250);
+boot();
+</script>
+<script src="../copyright.js"></script>
+</body>
+</html>

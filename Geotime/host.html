@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>진행자 화면 · 지질 시대 짝 맞추기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="./game.css">
+<style>
+html{font-size:clamp(15px,1.05vw,20px)}
+main{max-width:1800px;margin:0 auto;padding:14px clamp(10px,1.6vw,24px) 30px}
+.top{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+.top h1{margin:0;font-size:1.35rem}
+.top .code{margin-left:auto;font-size:1.05rem;color:var(--muted)}
+.top .code b{font-size:1.5rem;color:var(--fg);letter-spacing:.08em;font-variant-numeric:tabular-nums}
+
+/* 대기실 */
+.lobby{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.panel h2{margin:0 0 10px;font-size:1.1rem}
+.bigcode{font-size:clamp(4rem,11vw,9rem);font-weight:800;letter-spacing:.12em;line-height:1.05;color:var(--acc);font-variant-numeric:tabular-nums;text-align:center}
+.how{text-align:center;margin:6px 0 0;font-size:1.05rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;min-height:44px}
+.chip{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:6px 8px 6px 14px;font-weight:700;color:#fff}
+.chip button{border:0;border-radius:999px;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-size:.8rem;padding:2px 9px;cursor:pointer}
+.set{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}
+.set .lab{font-weight:700;font-size:.95rem}
+.start{width:100%;margin-top:16px;font-size:1.2rem;min-height:56px}
+
+/* 게임 */
+.game{display:grid;grid-template-columns:minmax(0,1fr) clamp(250px,22vw,360px);gap:16px;align-items:start}
+.side{display:flex;flex-direction:column;gap:12px;position:sticky;top:10px}
+.clock{background:#0b1026;color:#fff;border-radius:14px;padding:12px 16px;text-align:center}
+.clock .what{font-size:.95rem;opacity:.85}
+.clock .t{font-size:3rem;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.clock .r{font-size:.85rem;opacity:.75}
+.clock.choose{background:#3b2a7a}
+.score{display:flex;flex-direction:column;gap:6px}
+.trow{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.trow .dot{width:14px;height:14px;border-radius:50%}
+.trow .nm{font-weight:700;font-size:1.05rem}
+.trow .st{font-size:.78rem;color:var(--muted);display:block;font-weight:600}
+.trow .pts{font-size:1.5rem;font-weight:800;font-variant-numeric:tabular-nums}
+.trow .pts small{font-size:.7rem;color:var(--muted);font-weight:600}
+.trow.on{border:2px solid var(--sub);box-shadow:0 0 0 3px var(--sub-bg)}
+.trow.pen .st{color:var(--bad)}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px}
+.ctrl .btn{flex:1 1 auto;min-height:44px;font-size:.92rem;padding:8px 12px}
+details.panel{padding:10px 14px}
+details summary{cursor:pointer;font-weight:700}
+details .set{margin-top:10px}
+.near .btn{margin-top:6px;min-height:40px;font-size:.9rem}
+
+/* 끝 */
+.end{max-width:820px;margin:20px auto}
+.rank{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+.rank .trow{grid-template-columns:2.2em 14px 1fr auto;padding:12px 16px}
+.rank .no{font-size:1.4rem;font-weight:800}
+.rank .sets{display:block;font-size:.85rem;color:var(--muted);font-weight:500}
+.board .card .ft{font-size:.78rem}
+@media (max-width:900px){.lobby,.game{grid-template-columns:1fr}.side{position:static}}
+</style>
+</head>
+<body>
+<div class="offline" id="offline" hidden>연결이 끊겼습니다. 다시 연결하는 중…</div>
+<main>
+  <div class="top">
+    <a class="back" href="./Geotime_index.html">← [지질 시대 짝 맞추기] 메뉴로 돌아가기</a>
+    <h1>진행자 화면</h1>
+    <div class="code" id="codeTop" hidden>방 번호 <b id="codeSmall"></b></div>
+  </div>
+
+  <section id="vStart" class="panel">
+    <p id="startMsg">연결하는 중입니다…</p>
+    <div class="ctrl" id="startBtns" hidden>
+      <button type="button" class="btn" id="bNew">새 방 만들기</button>
+      <button type="button" class="btn ghost" id="bResume" hidden>하던 방으로 돌아가기</button>
+    </div>
+  </section>
+
+  <section id="vLobby" hidden>
+    <div class="lobby">
+      <div class="panel">
+        <h2>방 번호</h2>
+        <div class="bigcode" id="bigcode"></div>
+        <p class="how">각 조의 iPad에서 <b>지구과학 실험 World → 지질 시대 짝 맞추기 → 조 화면</b>을 열고<br>방 번호와 조 이름을 넣어 주세요.</p>
+      </div>
+      <div class="panel">
+        <h2>들어온 조 <span class="muted" id="nTeams"></span></h2>
+        <div class="chips" id="chips"><span class="muted">아직 들어온 조가 없습니다.</span></div>
+        <h2 style="margin-top:18px">설정</h2>
+        <div class="set" data-set></div>
+        <button type="button" class="btn start" id="bStart" disabled>게임 시작</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="vGame" hidden>
+    <div class="game">
+      <div id="board" aria-label="펼쳐진 카드"></div>
+      <aside class="side">
+        <div class="clock" id="clock"><div class="what" id="cWhat"></div><div class="t" id="cT">0:00</div><div class="r" id="cR"></div></div>
+        <div class="notice" id="last" hidden aria-live="polite"></div>
+        <div class="notice warn near" id="near" hidden></div>
+        <div class="score" id="score"></div>
+        <div class="ctrl">
+          <button type="button" class="btn" id="bPause">잠시 멈춤</button>
+          <button type="button" class="btn ghost" id="bOpen">지금 카드 열기</button>
+        </div>
+        <details class="panel"><summary>설정 바꾸기</summary><div class="set" data-set></div></details>
+        <button type="button" class="btn danger" id="bEnd">게임 끝내기</button>
+      </aside>
+    </div>
+  </section>
+
+  <section id="vEnd" class="end" hidden>
+    <div class="panel">
+      <h2 style="font-size:1.5rem;text-align:center">게임 결과</h2>
+      <div class="rank" id="rank"></div>
+      <p class="muted" style="font-size:.9rem">방을 지우면 조 이름과 게임 기록이 모두 지워지고, 조 화면도 처음으로 돌아갑니다.</p>
+      <div class="ctrl"><button type="button" class="btn" id="bDel">방 지우기</button><button type="button" class="btn ghost" id="bBack">게임 화면 다시 보기</button></div>
+    </div>
+  </section>
+</main>
+
+<dialog class="ov" id="dEnd" aria-label="게임 끝내기 확인"><div class="box">
+  <h2>게임을 끝낼까요?</h2><p>지금까지 모은 짝으로 순위를 정합니다.</p>
+  <div class="row"><button type="button" class="btn ghost" id="dEndNo">계속하기</button><button type="button" class="btn" id="dEndYes">끝내기</button></div>
+</div></dialog>
+
+<script type="module">
+import { connect, r, TS, now, fmt, F, uid, watchConnection } from './net.js';
+import { SPECIES, N, TOTAL, newDeck, judge } from './cards.js';
+import { Board, openCards, teamList, esc, zoomDialog } from './board.js';
+
+const $ = id => document.getElementById(id);
+const ROUNDS = N;                 // 16회 열면 64장이 모두 열림
+const MAX_TEAMS = 6;
+const OPTS = {
+  interval: { lab: '카드 여는 간격', vals: [20, 30, 45, 60], unit: '초' },
+  select: { lab: '고르는 시간', vals: [15, 20, 30, 40], unit: '초' },
+  penalty: { lab: '벌칙(쉬는 횟수)', vals: [1, 2, 3], unit: '타임' },
+};
+const DEFAULT = { interval: 30, select: 20, penalty: 1 };
+let code = null, room = null, base = '', busy = false, unsub = null, showEnd = true;
+
+const views = ['vStart', 'vLobby', 'vGame', 'vEnd'];
+const show = v => views.forEach(x => { $(x).hidden = x !== v; });
+
+/* ---------- 시작: 새 방 만들기 / 하던 방 ---------- */
+async function boot() {
+  try { await connect(); }
+  catch (e) { $('startMsg').textContent = '연결하지 못했습니다. 인터넷 연결을 확인한 뒤 새로 고쳐 주세요. (' + (e.code || e.message) + ')'; return; }
+  watchConnection($('offline'));
+  const saved = localStorage.getItem('geotime.host');
+  if (saved) {
+    const s = await F.get(r('rooms/' + saved)).catch(() => null);
+    if (s?.exists() && s.val().host === uid) {
+      $('startMsg').textContent = `하던 방(${saved})이 있습니다.`;
+      $('bResume').hidden = false; $('bResume').textContent = `하던 방 ${saved}로 돌아가기`;
+      $('bResume').onclick = () => enter(saved);
+    } else { localStorage.removeItem('geotime.host'); $('startMsg').textContent = '새 방을 만들어 게임을 시작하세요.'; }
+  } else $('startMsg').textContent = '새 방을 만들어 게임을 시작하세요.';
+  $('startBtns').hidden = false;
+}
+$('bNew').addEventListener('click', async () => {
+  $('bNew').disabled = true;
+  const old = localStorage.getItem('geotime.host');
+  if (old) await F.remove(r('rooms/' + old)).catch(() => {});
+  for (let i = 0; i < 20; i++) {
+    const c = String(1000 + Math.floor(Math.random() * 9000));
+    const s = await F.get(r('rooms/' + c)).catch(() => null);
+    if (s?.exists() && !(s.val().created < now() - 43200000)) continue;   // 쓰는 중인 번호는 건너뜀(12시간 지난 방은 새로 씀)
+    try {
+      await F.set(r('rooms/' + c), { host: uid, created: TS(), settings: DEFAULT, deck: newDeck(), state: { phase: 'lobby', round: 0 } });
+      localStorage.setItem('geotime.host', c);
+      return enter(c);
+    } catch (e) { console.warn(e); }
+  }
+  $('startMsg').textContent = '방을 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.';
+  $('bNew').disabled = false;
+});
+
+function enter(c) {
+  code = c; base = 'rooms/' + c;
+  $('bigcode').textContent = c; $('codeSmall').textContent = c; $('codeTop').hidden = false;
+  unsub?.();
+  unsub = F.onValue(r(base), s => {
+    room = s.val();
+    if (!room) { localStorage.removeItem('geotime.host'); location.reload(); return; }
+    render(); react();
+  });
+}
+
+/* ---------- 설정 단추 ---------- */
+document.querySelectorAll('[data-set]').forEach(box => {
+  for (const [k, o] of Object.entries(OPTS)) {
+    const lab = document.createElement('span'); lab.className = 'lab'; lab.textContent = o.lab;
+    const seg = document.createElement('div'); seg.className = 'seg'; seg.setAttribute('role', 'group'); seg.setAttribute('aria-label', o.lab);
+    for (const v of o.vals) {
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.dataset.v = v; b.textContent = v + o.unit;
+      b.addEventListener('click', () => room && F.set(r(`${base}/settings/${k}`), v));
+      seg.append(b);
+    }
+    box.append(lab, seg);
+  }
+});
+const S = () => ({ ...DEFAULT, ...(room?.settings || {}) });
+
+/* ---------- 그리기 ---------- */
+const board = new Board($('board'), { onZoom: zoomDialog(), wide: true });
+function render() {
+  const st = room.state || {}, teams = teamList(room), set = S();
+  document.querySelectorAll('[data-set] button').forEach(b => b.setAttribute('aria-pressed', set[b.dataset.k] == b.dataset.v));
+  if (st.phase === 'lobby') {
+    show('vLobby');
+    $('nTeams').textContent = `(${teams.length} / ${MAX_TEAMS})`;
+    $('chips').innerHTML = teams.length ? teams.map(t => `<span class="chip" style="background:${t.color}">${esc(t.name)}<button type="button" data-kick="${t.uid}" aria-label="${esc(t.name)} 빼기">빼기</button></span>`).join('') : '<span class="muted">아직 들어온 조가 없습니다.</span>';
+    $('bStart').disabled = teams.length === 0;
+    return;
+  }
+  if (st.phase === 'end' && showEnd) { show('vEnd'); renderEnd(teams); return; }
+  show('vGame');
+  board.update(openCards(room), { latest: st.round, sel: room.sel || [] });
+  const ch = room.chance, t = now();
+  $('score').innerHTML = teams.map(tm => {
+    const pen = (tm.penRound > st.round) || (tm.penTime > t);
+    const on = ch?.uid === tm.uid;
+    const stx = on ? '고르는 중' : pen ? (tm.penTime > t ? `벌칙: ${fmt(tm.penTime - t)} 쉬기` : `벌칙: 카드 ${tm.penRound - st.round}번 열릴 때까지 쉬기`) : '';
+    return `<div class="trow${on ? ' on' : ''}${pen ? ' pen' : ''}"><span class="dot" style="background:${tm.color}"></span><span class="nm">${esc(tm.name)}<span class="st">${stx}</span></span><span class="pts">${tm.score || 0}<small> 짝</small></span></div>`;
+  }).join('');
+  // 마지막 결과
+  const L = st.last, lastEl = $('last');
+  if (L && t - L.at < 6000) {
+    const nm = esc(room.teams?.[L.uid]?.name || '');
+    lastEl.className = 'notice ' + (L.ok ? 'ok' : 'bad');
+    lastEl.innerHTML = L.ok ? `${nm} 정답! <b>${SPECIES[L.s].ko}</b> 짝을 가져갑니다.` : `${nm} ${L.why === 'time' ? '시간 초과' : '오답'} → 벌칙`;
+    lastEl.hidden = false;
+  } else lastEl.hidden = true;
+  // 거의 동시에 누른 조
+  const near = st.near && ch ? Object.entries(st.near) : [];
+  $('near').hidden = !near.length;
+  if (near.length) $('near').innerHTML = `거의 동시에 누른 조가 있습니다. 가위바위보로 정하면 기회를 바꿀 수 있습니다.` +
+    near.map(([u, dt]) => `<button type="button" class="btn line" data-give="${u}">${esc(room.teams?.[u]?.name)}에게 기회 주기 (${(Math.abs(dt) / 1000).toFixed(2)}초 ${dt >= 0 ? '늦음' : '빠름'})</button>`).join('');
+  $('bPause').textContent = st.phase === 'pause' ? '다시 진행' : '잠시 멈춤';
+  $('bPause').disabled = !(st.phase === 'play' || st.phase === 'pause');
+  $('bOpen').disabled = !(st.phase === 'play' && st.round < ROUNDS);
+  $('bEnd').textContent = st.phase === 'end' ? '게임 결과 보기' : '게임 끝내기';
+  tickView();
+}
+function tickView() {
+  if (!room || $('vGame').hidden) return;
+  const st = room.state || {}, t = now(), clock = $('clock');
+  clock.classList.toggle('choose', st.phase === 'choose');
+  $('cR').textContent = `카드 연 횟수 ${st.round} / ${ROUNDS} · 남은 짝 ${N - Object.keys(room.owned || {}).length / 4}`;
+  if (st.phase === 'choose') { $('cWhat').textContent = `${room.teams?.[room.chance?.uid]?.name || ''} 고르는 중`; $('cT').textContent = fmt(st.selEnd - t); }
+  else if (st.phase === 'pause') { $('cWhat').textContent = '잠시 멈춤'; $('cT').textContent = st.remain != null ? fmt(st.remain) : '–'; }
+  else if (st.phase === 'end') { $('cWhat').textContent = '게임 끝'; $('cT').textContent = '–'; }
+  else if (st.deadline) { $('cWhat').textContent = '다음 카드가 열릴 때까지'; $('cT').textContent = fmt(st.deadline - t); }
+  else { $('cWhat').textContent = '모든 카드가 열렸습니다'; $('cT').textContent = '–'; }
+}
+function renderEnd(teams) {
+  const sorted = [...teams].sort((a, b) => (b.score || 0) - (a.score || 0));
+  let rank = 0, prev = null;
+  $('rank').innerHTML = sorted.map((tm, i) => {
+    if ((tm.score || 0) !== prev) { rank = i + 1; prev = tm.score || 0; }
+    const sets = Object.keys(tm.sets || {}).map(s => SPECIES[s].ko).join(', ');
+    return `<div class="trow"><span class="no">${rank}위</span><span class="dot" style="background:${tm.color}"></span><span class="nm">${esc(tm.name)}<span class="sets">${sets || '모은 짝 없음'}</span></span><span class="pts">${tm.score || 0}<small> 짝</small></span></div>`;
+  }).join('');
+}
+
+/* ---------- 진행 ---------- */
+const up = async u => { busy = true; try { await F.update(r(base), u); } catch (e) { console.warn(e); } finally { busy = false; } };
+
+function react() {
+  const st = room.state || {};
+  if (busy) return;
+  if (st.phase === 'play' && room.chance) return onChance();
+  if (st.phase === 'choose' && room.answer && room.answer.uid === room.chance?.uid) return finish(room.answer.cards, 'answer');
+  if (st.phase === 'choose' && !room.chance) return up({ 'state/phase': 'play', 'state/deadline': st.remain != null ? now() + st.remain : null, 'state/remain': null, 'state/selEnd': null });
+}
+async function onChance() {
+  const st = room.state, t = now();
+  await up({ 'state/phase': 'choose', 'state/remain': st.deadline ? Math.max(0, st.deadline - t) : null, 'state/deadline': null,
+    'state/selEnd': t + S().select * 1000, 'state/near': null, sel: null, answer: null });
+  setTimeout(checkNear, 800);
+}
+function checkNear() {
+  const ch = room?.chance, bz = room?.buzz || {};
+  if (!ch || room.state?.phase !== 'choose') return;
+  const t0 = bz[ch.uid] ?? ch.at;           // 기회를 얻은 조가 누른 서버 시각
+  if (t0 == null) return;
+  const near = {};
+  for (const [u, at] of Object.entries(bz)) if (u !== ch.uid && Math.abs(at - t0) <= 300) near[u] = at - t0;
+  if (Object.keys(near).length) F.set(r(base + '/state/near'), near);
+}
+async function finish(cards, why) {
+  const st = room.state, ch = room.chance, t = now(), set = S();
+  if (!ch) return;
+  const s = why === 'answer' ? judge(cards) : -1;
+  const u = { chance: null, answer: null, sel: null, buzz: null, 'state/near': null, 'state/selEnd': null, 'state/remain': null,
+    'state/phase': 'play', 'state/deadline': st.remain != null ? t + st.remain : null,
+    'state/last': { uid: ch.uid, ok: s >= 0, s, why, at: t } };
+  const tm = room.teams?.[ch.uid] || {};
+  if (s >= 0) {
+    cards.forEach(id => { u['owned/c' + id] = ch.uid; });
+    u[`teams/${ch.uid}/score`] = (tm.score || 0) + 1;
+    u[`teams/${ch.uid}/sets/${s}`] = true;
+    if (Object.keys(room.owned || {}).length + 4 >= TOTAL) Object.assign(u, { 'state/phase': 'end', 'state/deadline': null });
+  } else if (st.round + set.penalty <= ROUNDS && st.remain != null) {
+    u[`teams/${ch.uid}/penRound`] = st.round + set.penalty;          // 카드가 penalty번 더 열릴 때까지 쉼
+  } else {
+    u[`teams/${ch.uid}/penTime`] = t + set.interval * 1000 * set.penalty; // 더 열 카드가 없으면 시간으로 쉼
+  }
+  showEnd = true;
+  await up(u);
+}
+async function openNext() {
+  const st = room.state, round = Math.min(ROUNDS, (st.round || 0) + 1);
+  await up({ 'state/round': round, 'state/deadline': round < ROUNDS ? now() + S().interval * 1000 : null });
+}
+setInterval(() => {
+  if (!room) return;
+  const st = room.state || {}, t = now();
+  if (!busy && st.phase === 'play' && st.deadline && t >= st.deadline && !room.chance) openNext();
+  if (!busy && st.phase === 'choose' && st.selEnd && t >= st.selEnd + 300) finish(null, 'time');
+  tickView();
+  if ((st.phase === 'play' || st.phase === 'choose') && Math.floor(t / 1000) !== tickView.s) { tickView.s = Math.floor(t / 1000); render(); }
+}, 200);
+
+/* ---------- 단추 ---------- */
+$('chips').addEventListener('click', e => { const u = e.target.closest('[data-kick]')?.dataset.kick; if (u) F.remove(r(`${base}/teams/${u}`)); });
+$('bStart').addEventListener('click', () => up({ 'state/phase': 'play', 'state/round': 1, 'state/deadline': now() + S().interval * 1000 }));
+$('bPause').addEventListener('click', () => {
+  const st = room.state, t = now();
+  if (st.phase === 'play') up({ 'state/phase': 'pause', 'state/remain': st.deadline ? Math.max(0, st.deadline - t) : null, 'state/deadline': null });
+  else if (st.phase === 'pause') up({ 'state/phase': 'play', 'state/deadline': st.remain != null ? t + st.remain : null, 'state/remain': null });
+});
+$('bOpen').addEventListener('click', () => { if (room.state.phase === 'play' && !room.chance) openNext(); });
+$('near').addEventListener('click', e => {
+  const u = e.target.closest('[data-give]')?.dataset.give;
+  if (u) up({ chance: { uid: u, at: TS() }, sel: null, answer: null, 'state/near': null, 'state/selEnd': now() + S().select * 1000 });
+});
+const dEnd = $('dEnd');
+const closeEnd = () => { dEnd.close(); $('bEnd').focus(); };
+$('bEnd').addEventListener('click', () => {
+  if (room?.state?.phase === 'end') { showEnd = true; render(); return; }   // 끝난 뒤 게임 화면을 다시 보는 중이면 결과로
+  dEnd.showModal(); $('dEndNo').focus();
+});
+$('dEndNo').addEventListener('click', closeEnd);
+dEnd.addEventListener('click', e => { if (e.target === dEnd) closeEnd(); });
+dEnd.addEventListener('cancel', e => { e.preventDefault(); closeEnd(); });
+$('dEndYes').addEventListener('click', () => {
+  dEnd.close(); showEnd = true;
+  up({ 'state/phase': 'end', 'state/deadline': null, 'state/remain': null, 'state/selEnd': null, chance: null, answer: null, sel: null, buzz: null, 'state/near': null });
+});
+$('bBack').addEventListener('click', () => { showEnd = false; render(); });
+$('bDel').addEventListener('click', async () => {
+  await F.remove(r(base)).catch(() => {});
+  localStorage.removeItem('geotime.host');
+});
+
+boot();
+</script>
+<script src="../copyright.js"></script>
+</body>
+</html>
