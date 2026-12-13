@@ -113,7 +113,6 @@ import { SPECIES, ERAS, KINDS, N, kindOf, spOf } from './cards.js';
 import { Board, openCards, teamList, esc, zoomDialog } from './board.js';
 
 const $ = id => document.getElementById(id);
-const MAX_TEAMS = 6;
 let code = null, base = '', room = null, unsub = null, sel = [null, null, null, null], lastSeen = 0, myChanceAt = 0;
 const views = ['vJoin', 'vLoad', 'vWait', 'vGame', 'vEnd'];
 const show = v => { views.forEach(x => { $(x).hidden = x !== v; }); $('bar').hidden = v !== 'vGame'; };
@@ -144,7 +143,8 @@ $('bJoin').addEventListener('click', async () => {
     if (!rm?.host) return joinMsg('그런 방 번호가 없습니다. 선생님 화면의 방 번호를 다시 확인해 주세요.');
     if (rm.state?.phase === 'end') return joinMsg('이미 끝난 게임입니다.');
     const teams = teamList(rm), mine = rm.teams?.[uid];
-    if (!mine && teams.length >= MAX_TEAMS) return joinMsg(`이 방에는 이미 ${MAX_TEAMS}개 조가 들어와 있습니다.`);
+    const max = rm.settings?.maxTeams ?? 6;   // 진행자가 정한 최대 조 수
+    if (!mine && teams.length >= max) return joinMsg(`이 방에는 이미 ${max}개 조가 모두 들어와 있습니다.`);
     if (teams.some(t => t.uid !== uid && t.name === name)) return joinMsg('같은 이름의 조가 이미 있습니다. 다른 이름을 써 주세요.');
     const u = { [`teams/${uid}/name`]: name };
     if (!mine?.joined) u[`teams/${uid}/joined`] = TS();

@@ -25,6 +25,9 @@ main{max-width:1800px;margin:0 auto;padding:14px clamp(10px,1.6vw,24px) 30px}
 .chip button{border:0;border-radius:999px;background:rgba(255,255,255,.25);color:#fff;font:inherit;font-size:.8rem;padding:2px 9px;cursor:pointer}
 .set{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center}
 .set .lab{font-weight:700;font-size:.95rem}
+.num{display:flex;align-items:center;gap:8px}
+.num input{font:inherit;font-weight:700;font-size:1.05rem;width:4.5em;min-height:40px;padding:4px 10px;border-radius:10px;border:2px solid var(--sub-bd);background:var(--sub-bg);color:var(--fg);text-align:center}
+.num input:focus{outline:none;border-color:var(--sub)}
 .start{width:100%;margin-top:16px;font-size:1.2rem;min-height:56px}
 
 /* 게임 */
@@ -134,13 +137,13 @@ import { Board, openCards, teamList, esc, zoomDialog } from './board.js';
 
 const $ = id => document.getElementById(id);
 const ROUNDS = N;                 // 16회 열면 64장이 모두 열림
-const MAX_TEAMS = 6;
+const TEAM_MIN = 1, TEAM_MAX = 12;     // 최대 조 수로 넣을 수 있는 범위(조 색깔 12가지)
 const OPTS = {
   interval: { lab: '카드 여는 간격', vals: [20, 30, 45, 60], unit: '초' },
   select: { lab: '고르는 시간', vals: [15, 20, 30, 40], unit: '초' },
   penalty: { lab: '벌칙(쉬는 횟수)', vals: [1, 2, 3], unit: '타임' },
 };
-const DEFAULT = { interval: 30, select: 20, penalty: 1 };
+const DEFAULT = { interval: 30, select: 20, penalty: 1, maxTeams: 6 };
 let code = null, room = null, base = '', busy = false, unsub = null, showEnd = true;
 
 const views = ['vStart', 'vLobby', 'vGame', 'vEnd'];
@@ -203,6 +206,21 @@ document.querySelectorAll('[data-set]').forEach(box => {
     }
     box.append(lab, seg);
   }
+  // 최대 조 수: 진행자가 숫자를 직접 넣음
+  const lab = document.createElement('label'); lab.className = 'lab'; lab.textContent = '최대 조 수';
+  const wrap = document.createElement('div'); wrap.className = 'num';
+  const inp = document.createElement('input');
+  Object.assign(inp, { type: 'number', min: TEAM_MIN, max: TEAM_MAX, step: 1, inputMode: 'numeric' });
+  inp.dataset.max = ''; inp.setAttribute('aria-label', `최대 조 수(${TEAM_MIN}~${TEAM_MAX})`);
+  const save = () => {
+    const v = Math.round(Number(inp.value));
+    if (!room || !Number.isFinite(v)) return render();
+    F.set(r(`${base}/settings/maxTeams`), Math.min(TEAM_MAX, Math.max(TEAM_MIN, v)));
+  };
+  inp.addEventListener('change', save);
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+  const unit = document.createElement('span'); unit.textContent = `조 (${TEAM_MIN}~${TEAM_MAX})`; unit.className = 'muted';
+  wrap.append(inp, unit); box.append(lab, wrap);
 });
 const S = () => ({ ...DEFAULT, ...(room?.settings || {}) });
 
@@ -211,9 +229,10 @@ const board = new Board($('board'), { onZoom: zoomDialog(), wide: true });
 function render() {
   const st = room.state || {}, teams = teamList(room), set = S();
   document.querySelectorAll('[data-set] button').forEach(b => b.setAttribute('aria-pressed', set[b.dataset.k] == b.dataset.v));
+  document.querySelectorAll('[data-max]').forEach(i => { if (document.activeElement !== i) i.value = set.maxTeams; });
   if (st.phase === 'lobby') {
     show('vLobby');
-    $('nTeams').textContent = `(${teams.length} / ${MAX_TEAMS})`;
+    $('nTeams').textContent = `(${teams.length} / ${set.maxTeams})`;
     $('chips').innerHTML = teams.length ? teams.map(t => `<span class="chip" style="background:${t.color}">${esc(t.name)}<button type="button" data-kick="${t.uid}" aria-label="${esc(t.name)} 빼기">빼기</button></span>`).join('') : '<span class="muted">아직 들어온 조가 없습니다.</span>';
     $('bStart').disabled = teams.length === 0;
     return;

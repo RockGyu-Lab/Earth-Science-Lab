@@ -20,9 +20,6 @@ a.card2 p{margin:0;color:var(--muted);font-size:.92rem}
 .panel{background:var(--card);border-radius:14px;padding:18px 22px;border:1px solid var(--line)}
 .panel h2{margin:0 0 8px;font-size:1.1rem}
 .panel + .panel{margin-top:14px}
-.teacher{margin:22px 0 0;font-size:.85rem}
-.teacher a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
-.teacher a:hover{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -58,8 +55,20 @@ a.card2 p{margin:0;color:var(--muted);font-size:.92rem}
       <li>학생 이름은 받지 않고 조 이름만 씁니다. 게임이 끝나고 진행자가 <span class="kb">방 지우기</span>를 누르면 방 자료가 모두 지워집니다.</li>
     </ul>
   </section>
-  <p class="teacher"><a href="./host.html">선생님용: 진행자 화면 ›</a></p>
 </main>
 <script src="../copyright.js"></script>
+<script>
+// 진행자 화면 입구: 오른쪽 아래 저작권 글자(© RockGyu)를 누르면 진행자 화면으로 갑니다(선생님만 아는 입구).
+// 겉모양은 다른 페이지의 저작권 글자와 똑같이 둡니다.
+{
+  const c = document.querySelector('.copyright');
+  if (c) {
+    const a = document.createElement('a');
+    a.href = './host.html'; a.textContent = c.textContent;
+    a.style.cssText = 'color:inherit;text-decoration:none;pointer-events:auto;padding:6px 2px;-webkit-tap-highlight-color:transparent';
+    c.textContent = ''; c.append(a);
+  }
+}
+</script>
 </body>
 </html>

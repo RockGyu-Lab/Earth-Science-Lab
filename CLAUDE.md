@@ -8,7 +8,7 @@
 ```
 index.html                 첫 화면 (게임 카드 목록)
 Geotime/                   첫 게임 '지질 시대 짝 맞추기'
-  Geotime_index.html       게임 메뉴 (규칙 설명, 조 화면 카드, 맨 아래 작은 '선생님용' 진행자 화면 링크)
+  Geotime_index.html       게임 메뉴 (규칙 설명, 조 화면 카드. 진행자 화면 입구는 오른쪽 아래 저작권 글자에 숨김 — 사용자 요청, 메뉴에 드러내지 않음)
   host.html                진행자 화면 (방 만들기·설정·진행, TV에 띄움)
   team.html                조 화면 (조마다 iPad 1대, 지구 단추·카드 고르기)
   cards.js                 카드 자료 64장 (특징 전체 설명 f는 사용자 자료 '지질시대_카드_내용최종'과 글자 그대로, 특징 카드 앞면 핵심어 k는 사용자 확인) + 채점
@@ -24,7 +24,7 @@ README.md                  사용자용 설명서 (게시 방법, Firebase 준�
 ```
 - 빌드 도구나 패키지 없이, 각 화면은 CSS와 JS가 들어 있는 HTML 파일입니다.
 - 게임마다 폴더를 두고, 그 안에 메뉴(`<폴더명>_index.html`), 진행자 화면(`host.html`), 조 화면(`team.html`)을 둡니다. 큰 화면은 따로 만들지 않고 진행자 화면을 TV에 띄웁니다. 두 화면이 함께 쓰는 코드·모양은 같은 폴더의 `.js`·`.css` 파일로 나눕니다(게임 사이트만의 예외).
-- **게임 자료 구조(`rooms/<방 번호>`):** `host`(진행자 uid) · `created` · `settings` · `deck`(종류별로 섞은 카드 순서) · `state`(phase: lobby/play/choose/pause/end, round, deadline …) · `teams/<uid>`(name, joined, score, sets, penRound/penTime) · `owned/c<카드번호>` · `chance`(기회 얻은 조) · `buzz/<uid>`(누른 서버 시각) · `sel`(고르는 중인 카드) · `answer`. 진행(카드 열기, 채점, 벌칙)은 진행자 화면이 하고, 조는 이름·누르기·고르기·답만 씁니다(보안 규칙으로 막음).
+- **게임 자료 구조(`rooms/<방 번호>`):** `host`(진행자 uid) · `created` · `settings`(interval, select, penalty, maxTeams) · `deck`(종류별로 섞은 카드 순서) · `state`(phase: lobby/play/choose/pause/end, round, deadline …) · `teams/<uid>`(name, joined, score, sets, penRound/penTime) · `owned/c<카드번호>` · `chance`(기회 얻은 조) · `buzz/<uid>`(누른 서버 시각) · `sel`(고르는 중인 카드) · `answer`. 진행(카드 열기, 채점, 벌칙)은 진행자 화면이 하고, 조는 이름·누르기·고르기·답만 씁니다(보안 규칙으로 막음).
 - **시험:** 클라우드 세션에서는 Firebase 에뮬레이터(`firebase-tools`)와 Playwright로 진행자 1 + 조 3 창을 띄워 시험합니다. 주소 끝에 `?emu=1`을 붙이면 에뮬레이터(127.0.0.1)에 연결됩니다. Firebase 실시간 데이터베이스 규칙에서 값이 없을 수 있는 자리를 `>`·`<`로 비교하면 규칙 전체가 거부되므로 `!….exists() ||`로 먼저 막습니다. 트랜잭션은 서버 시각을 기기에서 채우므로 `=== now` 검사를 걸지 않습니다.
 
 ## 작업 시작과 마무리
