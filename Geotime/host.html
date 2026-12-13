@@ -39,6 +39,20 @@ main{max-width:1800px;margin:0 auto;padding:14px clamp(10px,1.6vw,24px) 30px}
 .clock .r{font-size:.85rem;opacity:.75}
 .clock.choose{background:#3b2a7a}
 .score{display:flex;flex-direction:column;gap:6px}
+.score.many{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.score.many .trow{padding:4px 8px;gap:5px;grid-template-columns:10px 1fr auto}
+.score.many .trow .dot{width:10px;height:10px}
+.score.many .trow .nm{font-size:.82rem}
+.score.many .trow .st{font-size:.66rem}
+.score.many .trow .pts{font-size:1.05rem}
+/* 카드 전체 보기(임시) */
+.box.gal{max-width:min(1500px,96vw);width:96vw;max-height:92vh}
+.galh{display:flex;align-items:center;gap:12px;justify-content:space-between;position:sticky;top:-20px;background:var(--card);padding:6px 0;z-index:2}
+.galh h2{margin:0}
+.gera{margin:14px 0 6px;font-size:1rem;color:var(--muted)}
+.grow{display:grid;grid-template-columns:8.5em repeat(4,minmax(0,1fr));gap:8px;align-items:center;margin-bottom:8px}
+.grow .gn{font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.grow .card{aspect-ratio:4/3}
 .trow{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .trow .dot{width:14px;height:14px;border-radius:50%}
 .trow .nm{font-weight:700;font-size:1.05rem}
@@ -77,6 +91,7 @@ details .set{margin-top:10px}
     <div class="ctrl" id="startBtns" hidden>
       <button type="button" class="btn" id="bNew">새 방 만들기</button>
       <button type="button" class="btn ghost" id="bResume" hidden>하던 방으로 돌아가기</button>
+      <button type="button" class="btn ghost" data-gallery>카드 전체 보기</button>
     </div>
   </section>
 
@@ -93,6 +108,7 @@ details .set{margin-top:10px}
         <h2 style="margin-top:18px">설정</h2>
         <div class="set" data-set></div>
         <button type="button" class="btn start" id="bStart" disabled>게임 시작</button>
+        <button type="button" class="btn ghost" data-gallery style="width:100%;margin-top:8px">카드 전체 보기 (게임 전 확인용)</button>
       </div>
     </div>
   </section>
@@ -125,6 +141,11 @@ details .set{margin-top:10px}
   </section>
 </main>
 
+<dialog class="ov" id="dGal" aria-label="카드 전체 보기"><div class="box gal">
+  <div class="galh"><h2>카드 전체 보기 <span class="muted" style="font-size:.85rem;font-weight:500">(16종 × 4장, 게임 전 확인용 · 학생에게 정답이 보이지 않게 주의)</span></h2><button type="button" class="btn ghost" id="galX">닫기 ✕</button></div>
+  <div id="galBody"></div>
+</div></dialog>
+
 <dialog class="ov" id="dEnd" aria-label="게임 끝내기 확인"><div class="box">
   <h2>게임을 끝낼까요?</h2><p>지금까지 모은 짝으로 순위를 정합니다.</p>
   <div class="row"><button type="button" class="btn ghost" id="dEndNo">계속하기</button><button type="button" class="btn" id="dEndYes">끝내기</button></div>
@@ -132,12 +153,12 @@ details .set{margin-top:10px}
 
 <script type="module">
 import { connect, r, TS, now, fmt, F, uid, watchConnection } from './net.js';
-import { SPECIES, N, TOTAL, newDeck, judge } from './cards.js';
+import { SPECIES, ERAS, N, TOTAL, newDeck, judge, cardInner } from './cards.js';
 import { Board, openCards, teamList, esc, zoomDialog } from './board.js';
 
 const $ = id => document.getElementById(id);
 const ROUNDS = N;                 // 16회 열면 64장이 모두 열림
-const TEAM_MIN = 1, TEAM_MAX = 12;     // 최대 조 수로 넣을 수 있는 범위(조 색깔 12가지)
+const TEAM_MIN = 1, TEAM_MAX = 25;     // 최대 조 수로 넣을 수 있는 범위(개인전도 가능하게 25까지)
 const OPTS = {
   interval: { lab: '카드 여는 간격', vals: [20, 30, 45, 60], unit: '초' },
   select: { lab: '고르는 시간', vals: [15, 20, 30, 40], unit: '초' },
@@ -215,7 +236,9 @@ document.querySelectorAll('[data-set]').forEach(box => {
   const save = () => {
     const v = Math.round(Number(inp.value));
     if (!room || !Number.isFinite(v)) return render();
-    F.set(r(`${base}/settings/maxTeams`), Math.min(TEAM_MAX, Math.max(TEAM_MIN, v)));
+    const n = Math.min(TEAM_MAX, Math.max(TEAM_MIN, v));
+    inp.value = n;                     // 범위를 벗어난 값은 화면에서도 바로 고쳐 보임
+    F.set(r(`${base}/settings/maxTeams`), n);
   };
   inp.addEventListener('change', save);
   inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
@@ -226,6 +249,33 @@ const S = () => ({ ...DEFAULT, ...(room?.settings || {}) });
 
 /* ---------- 그리기 ---------- */
 const board = new Board($('board'), { onZoom: zoomDialog(), wide: true });
+
+/* ---------- 카드 전체 보기(임시: 사진·글 확인용) ---------- */
+{
+  const d = $('dGal'); let built = false;
+  const build = () => {
+    let h = '';
+    ERAS.forEach((e, ei) => {
+      h += `<h3 class="gera">${e.ko}</h3>`;
+      SPECIES.forEach((sp, i) => {
+        if (sp.era !== ei) return;
+        h += `<div class="grow"><span class="gn">${sp.ko}</span>` + [0, 1, 2, 3].map(k => `<div class="card k${k}">${cardInner(k * N + i)}</div>`).join('') + '</div>';
+      });
+    });
+    $('galBody').innerHTML = h;
+    $('galBody').querySelectorAll('.card.k3 img').forEach(img => {
+      const bad = () => img.parentElement.classList.add('noimg');
+      img.addEventListener('error', bad); if (img.complete && !img.naturalWidth) bad();
+    });
+    built = true;
+  };
+  let opener = null;
+  const close = () => { d.close(); opener?.focus(); };
+  document.querySelectorAll('[data-gallery]').forEach(b => b.addEventListener('click', () => { opener = b; if (!built) build(); d.showModal(); $('galX').focus(); }));
+  $('galX').addEventListener('click', close);
+  d.addEventListener('click', e => { if (e.target === d) close(); });
+  d.addEventListener('cancel', e => { e.preventDefault(); close(); });
+}
 function render() {
   const st = room.state || {}, teams = teamList(room), set = S();
   document.querySelectorAll('[data-set] button').forEach(b => b.setAttribute('aria-pressed', set[b.dataset.k] == b.dataset.v));
@@ -241,6 +291,7 @@ function render() {
   show('vGame');
   board.update(openCards(room), { latest: st.round, sel: room.sel || [] });
   const ch = room.chance, t = now();
+  $('score').classList.toggle('many', teams.length > 8);   // 조가 많으면 두 줄로 작게
   $('score').innerHTML = teams.map(tm => {
     const pen = (tm.penRound > st.round) || (tm.penTime > t);
     const on = ch?.uid === tm.uid;

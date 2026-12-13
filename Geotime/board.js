@@ -91,9 +91,11 @@ export { N, TOTAL };
 
 // 조 목록(번호 차례로 고정)과 조 색: 진행자 화면과 조 화면에서 같은 색으로 보입니다.
 export const TEAM_COLORS = ['#e8590c', '#2f9e44', '#1c7ed6', '#ae3ec9', '#f08c00', '#0c8599', '#c2255c', '#5f3dc4', '#66a80f', '#1864ab', '#a61e4d', '#495057'];
+// 12조까지는 정해 둔 색, 그 뒤는 색상환을 황금각(137.5°)씩 돌려 서로 다른 색을 만듦
+export const teamColor = i => i < TEAM_COLORS.length ? TEAM_COLORS[i] : `hsl(${Math.round((i * 137.5) % 360)},62%,40%)`;
 export function teamList(room) {
   const t = room?.teams || {};
   return Object.keys(t).filter(u => t[u]?.name).sort((a, b) => (t[a].joined || 0) - (t[b].joined || 0) || (a < b ? -1 : 1))
-    .map((u, i) => ({ uid: u, ...t[u], color: TEAM_COLORS[i % TEAM_COLORS.length] }));
+    .map((u, i) => ({ uid: u, ...t[u], color: teamColor(i) }));
 }
 export const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
