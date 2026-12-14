@@ -13,7 +13,7 @@ Geotime/                   첫 게임 '지질 시대 짝 맞추기'
   team.html                조 화면 (조마다 iPad 1대, 지구 단추·카드 고르기)
   cards.js                 카드 자료 64장 (특징 전체 설명 f는 사용자 자료 '지질시대_카드_내용최종'과 글자 그대로, 특징 카드 앞면 핵심어 k는 사용자 확인) + 채점
   board.js, net.js, game.css   카드판 그리기 / Firebase 연결 / 공통 모양 (진행자·조 화면이 함께 씀)
-  img/                     사진 카드 16장 (cards.js의 img 이름, 없으면 '사진 준비 중' 칸). 사진을 바꾸면 Geotime_index.html의 '사진 출처'도 고침(CC BY·BY-SA는 저작자·라이선스·고친 내용 표시 필수). 사진 속 생물 이름 글자나 사람 얼굴은 잘라 냄
+  img/                     사진 카드 16장 (cards.js의 img 이름, 없으면 '사진 준비 중' 칸). 사진은 사용자의 카드 내용 정리표(PDF) '자료' 칸 사진을 씀(사용자: 수업용이라 저작권 걱정 없음, 2026-12-14). 사진을 바꾸면 Geotime_index.html의 '사진 출처'도 고침. 사진 속 생물 이름 글자나 사람 얼굴은 잘라 냄
 test.html                  연결 시험 (수업 전에 학교 와이파이·iPad에서 Firebase 연결 확인)
 firebase-config.js         Firebase 연결 설정값 (공개해도 되는 주소, 접근은 보안 규칙이 막음)
 database.rules.json        Firebase 실시간 데이터베이스 보안 규칙 (고치면 Firebase 콘솔의 규칙 탭에도 붙여 넣어 게시)
